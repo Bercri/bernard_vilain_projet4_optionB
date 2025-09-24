@@ -1,0 +1,516 @@
+<!--
+========================================
+TEMPLATE HTML DU COMPOSANT LWC
+========================================
+
+OBJECTIF : Définir la structure HTML du composant Lightning Web Component
+
+STRUCTURE PRINCIPALE :
+1. Carte Lightning avec titre et icône
+2. États conditionnels : chargement, erreur, vide, données
+3. Tableau interactif des produits
+4. Messages d'erreur et d'information
+5. Boutons d'action selon les permissions
+
+TECHNOLOGIES UTILISÉES :
+- Template Lightning : syntaxe spéciale de Salesforce
+- SLDS : classes CSS du Design System Lightning
+- Directives conditionnelles : if:true, if:false
+- Liaison de données : {variable}
+- Événements : onclick, etc.
+
+========================================
+-->
+
+<template>
+    <!--
+    ========================================
+    CARTE PRINCIPALE LIGHTNING
+    ========================================
+    
+    lightning-card : composant Lightning qui crée une carte avec titre et contenu
+    title={labels.opportunityProducts} : titre dynamique depuis les labels
+    icon-name="standard:product" : icône de produit dans le coin de la carte
+    -->
+    <lightning-card title={labels.opportunityProducts} icon-name="standard:product">
+        
+        <!--
+        ========================================
+        ÉTAT 1 : MESSAGE DE CHARGEMENT
+        ========================================
+        
+        Affiché quand isLoading = true
+        Montre un spinner pendant le chargement des données
+        -->
+        <template if:true={isLoading}>
+            <!--
+            Conteneur avec padding autour du spinner
+            slds-p-around_medium : padding moyen sur tous les côtés
+            -->
+            <div class="slds-p-around_medium">
+                <!--
+                Spinner Lightning pour indiquer le chargement
+                alternative-text : texte pour l'accessibilité
+                size="medium" : taille moyenne du spinner
+                -->
+                <lightning-spinner alternative-text="Chargement..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+        
+        <!--
+        ========================================
+        ÉTAT 2 : MESSAGE D'ERREUR
+        ========================================
+        
+        Affiché quand hasError = true
+        Montre une alerte rouge avec le message d'erreur
+        -->
+        <template if:true={hasError}>
+            <!--
+            Conteneur avec padding autour du message d'erreur
+            -->
+            <div class="slds-p-around_medium">
+                <!--
+                Notification d'alerte avec style d'erreur
+                slds-notify : classe de base pour les notifications
+                slds-notify_alert : style d'alerte
+                slds-theme_alert-texture : texture d'alerte
+                slds-theme_error : couleur rouge d'erreur
+                role="alert" : rôle ARIA pour l'accessibilité
+                -->
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <!--
+                    Texte d'assistance pour les lecteurs d'écran
+                    slds-assistive-text : masqué visuellement mais lu par les lecteurs d'écran
+                    -->
+                    <span class="slds-assistive-text">Erreur</span>
+                    
+                    <!--
+                    Conteneur de l'icône d'erreur
+                    slds-icon_container : conteneur standard pour les icônes
+                    slds-icon-utility-error : icône d'erreur
+                    slds-m-right_x-small : marge droite très petite
+                    -->
+                    <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small">
+                        <!--
+                        Icône Lightning d'erreur
+                        icon-name="utility:error" : icône d'erreur du système
+                        size="x-small" : très petite taille
+                        -->
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                    </span>
+                    
+                    <!--
+                    Message d'erreur dynamique
+                    {errorMessage} : liaison de données avec la propriété JavaScript
+                    -->
+                    {errorMessage}
+                </div>
+            </div>
+        </template>
+        
+        <!--
+        ========================================
+        ÉTAT 3 : MESSAGE QUAND AUCUN PRODUIT
+        ========================================
+        
+        Affiché quand hasLineItems = false (pas de produits)
+        Montre un état vide avec des instructions pour l'utilisateur
+        -->
+        <template if:false={hasLineItems}>
+            <!--
+            Conteneur avec padding large pour l'état vide
+            slds-p-around_large : padding large sur tous les côtés
+            -->
+            <div class="slds-p-around_large">
+                <!--
+                Conteneur principal de l'état vide
+                empty-state-container : classe personnalisée pour le style
+                -->
+                <div class="empty-state-container">
+                    <!--
+                    Conteneur centré pour le contenu
+                    slds-text-align_center : centrage du texte
+                    -->
+                    <div class="slds-text-align_center">
+                        <!--
+                        Conteneur de l'icône
+                        icon-container : classe personnalisée pour le style
+                        -->
+                        <div class="icon-container">
+                            <!--
+                            Icône de produit grande
+                            icon-name="standard:product" : icône de produit standard
+                            size="large" : grande taille
+                            empty-state-icon : classe personnalisée pour l'animation
+                            -->
+                            <lightning-icon icon-name="standard:product" size="large" class="empty-state-icon"></lightning-icon>
+                        </div>
+                        
+                        <!--
+                        Titre de l'état vide
+                        slds-text-heading_medium : style de titre moyen
+                        slds-m-bottom_small : marge en bas petite
+                        empty-state-title : classe personnalisée pour le style
+                        -->
+                        <h3 class="slds-text-heading_medium slds-m-bottom_small empty-state-title">Aucun produit ajouté</h3>
+                        
+                        <!--
+                        Description de l'état vide
+                        slds-text-body_regular : style de texte normal
+                        slds-text-color_weak : couleur faible (gris)
+                        slds-m-bottom_medium : marge en bas moyenne
+                        empty-state-description : classe personnalisée pour le style
+                        -->
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-bottom_medium empty-state-description">
+                            Vous n'avez aucune ligne de produits pour le moment.
+                        </p>
+                        
+                        <!--
+                        Conteneur des instructions
+                        instructions-container : classe personnalisée pour le style
+                        -->
+                        <div class="instructions-container">
+                            <!--
+                            Instruction 1
+                            instruction-item : classe personnalisée pour chaque instruction
+                            -->
+                            <div class="instruction-item">
+                                <!--
+                                Numéro de l'instruction
+                                instruction-number : classe personnalisée pour le style du numéro
+                                -->
+                                <div class="instruction-number">1</div>
+                                <!--
+                                Texte de l'instruction
+                                instruction-text : classe personnalisée pour le style du texte
+                                -->
+                                <div class="instruction-text">Veuillez tout d'abord sélectionner un Catalogue (Pricebook)</div>
+                            </div>
+                            
+                            <!--
+                            Instruction 2
+                            -->
+                            <div class="instruction-item">
+                                <div class="instruction-number">2</div>
+                                <div class="instruction-text">Sélectionnez ensuite les produits à ajouter</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+        
+        <!--
+        ========================================
+        ÉTAT 4 : TABLEAU DES PRODUITS
+        ========================================
+        
+        Affiché quand hasLineItems = true (il y a des produits)
+        Montre le tableau interactif avec les produits
+        -->
+        <template if:true={hasLineItems}>
+            <!--
+            Conteneur avec padding moyen autour du tableau
+            slds-p-around_medium : padding moyen sur tous les côtés
+            -->
+            <div class="slds-p-around_medium">
+                
+                <!--
+                ========================================
+                MESSAGE D'ERREUR DE QUANTITÉ
+                ========================================
+                
+                Affiché quand hasQuantityError = true
+                Montre une alerte orange en haut du tableau
+                -->
+                <template if:true={hasQuantityError}>
+                    <!--
+                    Notification d'alerte pour les problèmes de quantité
+                    slds-notify : classe de base pour les notifications
+                    slds-notify_alert : style d'alerte
+                    slds-theme_alert-texture : texture d'alerte
+                    slds-m-bottom_medium : marge en bas moyenne
+                    quantity-error-banner : classe personnalisée pour le style orange
+                    role="alert" : rôle ARIA pour l'accessibilité
+                    -->
+                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-m-bottom_medium quantity-error-banner" role="alert">
+                        <!--
+                        Texte d'assistance pour les lecteurs d'écran
+                        -->
+                        <span class="slds-assistive-text">Attention</span>
+                        
+                        <!--
+                        Conteneur de l'icône d'avertissement
+                        slds-icon_container : conteneur standard pour les icônes
+                        slds-icon-utility-warning : icône d'avertissement
+                        slds-m-right_x-small : marge droite très petite
+                        -->
+                        <span class="slds-icon_container slds-icon-utility-warning slds-m-right_x-small">
+                            <!--
+                            Icône Lightning d'avertissement
+                            icon-name="utility:warning" : icône d'avertissement du système
+                            size="x-small" : très petite taille
+                            -->
+                            <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
+                        </span>
+                        
+                        <!--
+                        Message d'erreur de quantité dynamique
+                        {labels.quantityError} : liaison de données avec le label traduit
+                        -->
+                        {labels.quantityError}
+                    </div>
+                </template>
+                
+                <!--
+                ========================================
+                TABLEAU DES PRODUITS
+                ========================================
+                
+                Tableau responsive avec scroll horizontal si nécessaire
+                -->
+                <div class="slds-scrollable_x">
+                    <!--
+                    Tableau Lightning avec bordures et espacement
+                    slds-table : classe de base pour les tableaux Lightning
+                    slds-table_cell-buffer : espacement entre les cellules
+                    slds-table_bordered : bordures autour du tableau
+                    -->
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <!--
+                        En-tête du tableau
+                        -->
+                        <thead>
+                            <!--
+                            Ligne d'en-tête
+                            slds-line-height_reset : réinitialise la hauteur de ligne
+                            -->
+                            <tr class="slds-line-height_reset">
+                                <!--
+                                Colonne 1 : Nom du produit
+                                slds-is-sortable : indique que la colonne est triable
+                                scope="col" : attribut d'accessibilité pour les lecteurs d'écran
+                                -->
+                                <th class="slds-is-sortable" scope="col">
+                                    <!--
+                                    Conteneur du titre avec troncature
+                                    slds-truncate : tronque le texte qui dépasse
+                                    title={labels.productName} : titre au survol
+                                    -->
+                                    <div class="slds-truncate" title={labels.productName}>
+                                        <!--
+                                        Titre de la colonne dynamique
+                                        {labels.productName} : liaison de données avec le label traduit
+                                        -->
+                                        {labels.productName}
+                                    </div>
+                                </th>
+                                
+                                <!--
+                                Colonne 2 : Quantité
+                                -->
+                                <th class="slds-is-sortable" scope="col">
+                                    <div class="slds-truncate" title={labels.quantity}>
+                                        {labels.quantity}
+                                    </div>
+                                </th>
+                                
+                                <!--
+                                Colonne 3 : Prix unitaire
+                                -->
+                                <th class="slds-is-sortable" scope="col">
+                                    <div class="slds-truncate" title={labels.unitPrice}>
+                                        {labels.unitPrice}
+                                    </div>
+                                </th>
+                                
+                                <!--
+                                Colonne 4 : Prix total
+                                -->
+                                <th class="slds-is-sortable" scope="col">
+                                    <div class="slds-truncate" title={labels.totalPrice}>
+                                        {labels.totalPrice}
+                                    </div>
+                                </th>
+                                
+                                <!--
+                                Colonne 5 : Stock disponible
+                                -->
+                                <th class="slds-is-sortable" scope="col">
+                                    <div class="slds-truncate" title={labels.quantityInStock}>
+                                        {labels.quantityInStock}
+                                    </div>
+                                </th>
+                                
+                                <!--
+                                Colonne 6 : Actions (non triable)
+                                -->
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        
+                        <!--
+                        Corps du tableau
+                        -->
+                        <tbody>
+                            <!--
+                            Boucle sur les produits
+                            for:each={lineItems} : itère sur la liste des produits
+                            for:item="item" : nom de la variable pour chaque élément
+                            -->
+                            <template for:each={lineItems} for:item="item">
+                                <!--
+                                Ligne du tableau pour chaque produit
+                                key={item.Id} : clé unique pour la réactivité
+                                class={item.rowClass} : classe CSS dynamique (normale ou erreur)
+                                -->
+                                <tr key={item.Id} class={item.rowClass}>
+                                    <!--
+                                    Cellule 1 : Nom du produit
+                                    data-label={labels.productName} : label pour l'accessibilité mobile
+                                    -->
+                                    <td data-label={labels.productName}>
+                                        <!--
+                                        Conteneur du nom avec troncature
+                                        slds-truncate : tronque le texte qui dépasse
+                                        title={item.Product2.Name} : nom complet au survol
+                                        -->
+                                        <div class="slds-truncate" title={item.Product2.Name}>
+                                            <!--
+                                            Nom du produit dynamique
+                                            {item.Product2.Name} : liaison de données avec le nom du produit
+                                            -->
+                                            {item.Product2.Name}
+                                        </div>
+                                    </td>
+                                    
+                                    <!--
+                                    Cellule 2 : Quantité
+                                    data-label={labels.quantity} : label pour l'accessibilité mobile
+                                    class="quantity-cell" : classe personnalisée pour le style
+                                    -->
+                                    <td data-label={labels.quantity} class="quantity-cell">
+                                        <div class="slds-truncate">
+                                            <!--
+                                            Quantité dynamique
+                                            {item.Quantity} : liaison de données avec la quantité
+                                            -->
+                                            {item.Quantity}
+                                        </div>
+                                    </td>
+                                    
+                                    <!--
+                                    Cellule 3 : Prix unitaire
+                                    -->
+                                    <td data-label={labels.unitPrice}>
+                                        <div class="slds-truncate">
+                                            {item.UnitPrice}
+                                        </div>
+                                    </td>
+                                    
+                                    <!--
+                                    Cellule 4 : Prix total
+                                    -->
+                                    <td data-label={labels.totalPrice}>
+                                        <div class="slds-truncate">
+                                            {item.TotalPrice}
+                                        </div>
+                                    </td>
+                                    
+                                    <!--
+                                    Cellule 5 : Stock disponible
+                                    -->
+                                    <td data-label={labels.quantityInStock}>
+                                        <!--
+                                        Conteneur du stock avec classe dynamique
+                                        class={item.quantityClass} : classe CSS dynamique (normale ou erreur)
+                                        -->
+                                        <div class={item.quantityClass}>
+                                            <!--
+                                            Stock dynamique
+                                            {item.Product2.QuantityInStock__c} : liaison de données avec le stock
+                                            -->
+                                            {item.Product2.QuantityInStock__c}
+                                        </div>
+                                    </td>
+                                    
+                                    <!--
+                                    Cellule 6 : Actions
+                                    data-label="Actions" : label pour l'accessibilité mobile
+                                    -->
+                                    <td data-label="Actions">
+                                        <!--
+                                        Groupe de boutons d'action
+                                        slds-button-group : groupe de boutons Lightning
+                                        role="group" : rôle ARIA pour l'accessibilité
+                                        -->
+                                        <div class="slds-button-group" role="group">
+                                            
+                                            <!--
+                                            ========================================
+                                            BOUTON SUPPRIMER
+                                            ========================================
+                                            
+                                            Accessible à tous les profils
+                                            -->
+                                            <button class="slds-button slds-button_icon slds-button_icon-border-filled" 
+                                                    title={labels.delete}
+                                                    data-id={item.Id}
+                                                    onclick={handleDelete}>
+                                                <!--
+                                                Icône de suppression
+                                                icon-name="utility:delete" : icône de suppression du système
+                                                size="x-small" : très petite taille
+                                                -->
+                                                <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                                                
+                                                <!--
+                                                Texte d'assistance pour l'accessibilité
+                                                slds-assistive-text : masqué visuellement mais lu par les lecteurs d'écran
+                                                {labels.delete} : texte dynamique depuis les labels
+                                                -->
+                                                <span class="slds-assistive-text">{labels.delete}</span>
+                                            </button>
+                                            
+                                            <!--
+                                            ========================================
+                                            BOUTON VOIR PRODUIT
+                                            ========================================
+                                            
+                                            Accessible seulement aux System Administrator
+                                            Affiché conditionnellement avec if:true={isSystemAdmin}
+                                            -->
+                                            <template if:true={isSystemAdmin}>
+                                                <button class="slds-button slds-button_neutral see-product-button" 
+                                                        title={labels.seeProduct}
+                                                        data-product-id={item.Product2Id}
+                                                        onclick={handleViewProduct}>
+                                                    <!--
+                                                    Icône de prévisualisation
+                                                    icon-name="utility:preview" : icône de prévisualisation du système
+                                                    size="x-small" : très petite taille
+                                                    slds-m-right_x-small : marge droite très petite
+                                                    -->
+                                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                                    
+                                                    <!--
+                                                    Texte du bouton
+                                                    {labels.seeProduct} : liaison de données avec le label traduit
+                                                    -->
+                                                    {labels.seeProduct}
+                                                </button>
+                                            </template>
+                                            
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </template>
+        
+    </lightning-card>
+</template>

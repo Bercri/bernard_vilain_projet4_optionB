@@ -1,0 +1,546 @@
+/**
+ * ========================================
+ * FICHIER CSS DU COMPOSANT LWC
+ * ========================================
+ * 
+ * OBJECTIF : Définir tous les styles visuels du composant Lightning Web Component
+ * 
+ * ORGANISATION :
+ * 1. Styles d'erreur et d'alerte
+ * 2. Styles des boutons et interactions
+ * 3. Styles du tableau et des cellules
+ * 4. Styles de l'état vide (empty state)
+ * 5. Animations et effets visuels
+ * 6. Design responsive
+ * 
+ * TECHNOLOGIES UTILISÉES :
+ * - CSS3 : Propriétés modernes (flexbox, gradients, animations)
+ * - SLDS : Classes du Design System Lightning (préfixe slds-)
+ * - CSS Custom Properties : Variables personnalisées
+ * - Media Queries : Design responsive
+ * 
+ * ========================================
+ */
+
+/* ========================================
+   STYLES D'ERREUR ET D'ALERTE
+   ======================================== */
+
+/**
+ * Style pour les lignes du tableau avec erreur de quantité
+ * 
+ * APPLIQUÉ À : Les lignes où la quantité commandée > stock disponible
+ * COULEUR : Fond jaune clair avec bordure orange à gauche
+ * 
+ * Utilisé dans le HTML : class={item.rowClass} (dynamique selon hasQuantityError)
+ */
+.error-row {
+    background-color: #fef7e0;    /* Fond jaune très clair */
+    border-left: 4px solid #fe9339; /* Bordure orange à gauche (4px) */
+}
+
+/**
+ * Style pour la cellule de quantité en erreur
+ * 
+ * APPLIQUÉ À : La colonne quantité quand il y a une erreur de stock
+ * COULEUR : Texte rouge, fond jaune clair, police en gras
+ * 
+ * Utilisé dans le HTML : class={item.quantityClass} (dynamique)
+ */
+.error-quantity {
+    color: #c23934;                /* Rouge Salesforce */
+    font-weight: bold;             /* Police en gras */
+    background-color: #fef7e0;     /* Fond jaune clair */
+    padding: 2px 4px;              /* Espacement interne */
+    border-radius: 3px;            /* Coins arrondis */
+}
+
+/**
+ * Style pour la colonne quantité dans une ligne d'erreur
+ * 
+ * APPLIQUÉ À : .quantity-cell à l'intérieur de .error-row
+ * COULEUR : Texte rouge en gras
+ * 
+ * !important : Force l'application du style (priorité CSS)
+ */
+.error-row .quantity-cell {
+    color: #c23934 !important;     /* Rouge Salesforce (forcé) */
+    font-weight: bold !important;  /* Police en gras (forcé) */
+}
+
+/* ========================================
+   STYLES DES BOUTONS ET INTERACTIONS
+   ======================================== */
+
+/**
+ * Style pour le groupe de boutons d'action
+ * 
+ * APPLIQUÉ À : Le conteneur des boutons dans chaque ligne du tableau
+ * LAYOUT : Flexbox horizontal avec espacement
+ */
+.slds-button-group {
+    display: flex;                 /* Layout flexbox */
+    align-items: center;           /* Alignement vertical centré */
+    gap: 0.25rem;                  /* Espacement entre les boutons */
+}
+
+/**
+ * Style pour le champ de saisie du stock
+ * 
+ * APPLIQUÉ À : Les champs de saisie (non utilisé dans la version actuelle)
+ * TAILLE : Largeur minimale définie
+ */
+.slds-form-element {
+    min-width: 80px;               /* Largeur minimale */
+}
+
+/**
+ * Style pour les champs de saisie
+ * 
+ * APPLIQUÉ À : Les inputs (non utilisé dans la version actuelle)
+ * TAILLE : Police et espacement réduits
+ */
+.slds-input {
+    font-size: 0.75rem;            /* Police plus petite */
+    padding: 0.25rem 0.5rem;       /* Espacement interne réduit */
+}
+
+/**
+ * Style pour le message d'erreur de quantité (thème d'avertissement)
+ * 
+ * APPLIQUÉ À : Les notifications d'avertissement
+ * COULEUR : Fond jaune clair avec bordure orange
+ */
+.slds-theme_warning {
+    background-color: #fef7e0;     /* Fond jaune clair */
+    border-color: #fe9339;         /* Bordure orange */
+    color: #514f4d;                /* Texte gris foncé */
+}
+
+/**
+ * Style pour la bannière d'erreur de quantité
+ * 
+ * APPLIQUÉ À : Le message d'alerte en haut du tableau
+ * COULEUR : Fond orange avec texte blanc
+ * EFFET : Ombre portée pour la profondeur
+ */
+.quantity-error-banner {
+    background-color: #fe9339 !important;  /* Orange Salesforce (forcé) */
+    border: 1px solid #e67e22 !important;  /* Bordure orange foncé (forcé) */
+    color: white !important;                /* Texte blanc (forcé) */
+    border-radius: 4px;                    /* Coins arrondis */
+    box-shadow: 0 2px 4px rgba(230, 126, 34, 0.3); /* Ombre portée orange */
+}
+
+/**
+ * Style pour les icônes dans la bannière d'erreur
+ * 
+ * APPLIQUÉ À : Les icônes à l'intérieur de .quantity-error-banner
+ * COULEUR : Blanc pour contraster avec le fond orange
+ */
+.quantity-error-banner .slds-icon {
+    color: white !important;        /* Blanc (forcé) */
+}
+
+/* ========================================
+   STYLES DU TABLEAU ET DES CELLULES
+   ======================================== */
+
+/**
+ * Style pour le tableau responsive
+ * 
+ * APPLIQUÉ À : Le conteneur du tableau
+ * COMPORTEMENT : Scroll horizontal si le contenu dépasse
+ */
+.slds-scrollable_x {
+    overflow-x: auto;              /* Scroll horizontal automatique */
+}
+
+/**
+ * Style pour les icônes dans les boutons
+ * 
+ * APPLIQUÉ À : Les icônes à l'intérieur des boutons
+ * ESPACEMENT : Supprime la marge droite par défaut
+ */
+.slds-button_icon .slds-icon {
+    margin-right: 0;               /* Supprime la marge droite */
+}
+
+/**
+ * Style pour le texte faible (gris)
+ * 
+ * APPLIQUÉ À : Les textes secondaires
+ * COULEUR : Gris moyen
+ */
+.slds-text-color_weak {
+    color: #706e6b;                /* Gris Salesforce */
+}
+
+/**
+ * Style pour les cellules du tableau
+ * 
+ * APPLIQUÉ À : Toutes les cellules <td> du tableau
+ * ALIGNEMENT : Vertical centré
+ */
+.slds-table td {
+    vertical-align: middle;        /* Alignement vertical centré */
+}
+
+/**
+ * Style pour la dernière cellule (Actions)
+ * 
+ * APPLIQUÉ À : La dernière cellule de chaque ligne
+ * COMPORTEMENT : Empêche le retour à la ligne
+ */
+.slds-table td:last-child {
+    white-space: nowrap;           /* Pas de retour à la ligne */
+}
+
+/**
+ * Style pour l'en-tête de la carte Lightning
+ * 
+ * APPLIQUÉ À : L'en-tête de la carte
+ * COULEUR : Fond gris clair avec bordure
+ */
+.slds-card__header {
+    background-color: #f3f2f2;     /* Fond gris clair */
+    border-bottom: 1px solid #dddbda; /* Bordure grise en bas */
+}
+
+/**
+ * Style pour les messages d'alerte
+ * 
+ * APPLIQUÉ À : Toutes les notifications d'alerte
+ * ESPACEMENT : Marge en bas
+ */
+.slds-notify_alert {
+    margin-bottom: 1rem;           /* Marge en bas */
+}
+
+/**
+ * Style pour les boutons neutres
+ * 
+ * APPLIQUÉ À : Les boutons avec style neutre
+ * LAYOUT : Flexbox pour aligner icône et texte
+ */
+.slds-button_neutral {
+    display: inline-flex;          /* Layout flexbox inline */
+    align-items: center;           /* Alignement vertical centré */
+}
+
+/* ========================================
+   STYLES DES BOUTONS SPÉCIFIQUES
+   ======================================== */
+
+/**
+ * Style pour le bouton "Voir produit"
+ * 
+ * APPLIQUÉ À : Le bouton de visualisation des détails produit
+ * COULEUR : Bleu Salesforce avec texte blanc
+ * 
+ * Utilisé dans le HTML : class="slds-button slds-button_neutral see-product-button"
+ */
+.see-product-button {
+    background-color: #0070d2 !important;  /* Bleu Salesforce (forcé) */
+    border-color: #0070d2 !important;      /* Bordure bleue (forcé) */
+    color: white !important;                /* Texte blanc (forcé) */
+}
+
+/**
+ * Style pour le bouton "Voir produit" au survol
+ * 
+ * APPLIQUÉ À : .see-product-button:hover
+ * COULEUR : Bleu plus foncé au survol
+ */
+.see-product-button:hover {
+    background-color: #005fb2 !important;  /* Bleu foncé (forcé) */
+    border-color: #005fb2 !important;      /* Bordure bleue foncée (forcé) */
+}
+
+/* ========================================
+   STYLES D'ESPACEMENT
+   ======================================== */
+
+/**
+ * Style pour la marge en bas moyenne
+ * 
+ * APPLIQUÉ À : Les éléments avec marge en bas
+ * VALEUR : 1rem (16px)
+ */
+.slds-m-bottom_medium {
+    margin-bottom: 1rem;           /* Marge en bas */
+}
+
+/**
+ * Style pour la marge à gauche petite
+ * 
+ * APPLIQUÉ À : Les éléments avec marge à gauche
+ * VALEUR : 0.5rem (8px)
+ */
+.slds-m-left_small {
+    margin-left: 0.5rem;           /* Marge à gauche */
+}
+
+/**
+ * Style pour la marge à droite très petite
+ * 
+ * APPLIQUÉ À : Les éléments avec marge à droite
+ * VALEUR : 0.25rem (4px)
+ */
+.slds-m-right_x-small {
+    margin-right: 0.25rem;         /* Marge à droite */
+}
+
+/* ========================================
+   STYLES DE L'ÉTAT VIDE (EMPTY STATE)
+   ======================================== */
+
+/**
+ * Style pour le conteneur principal de l'état vide
+ * 
+ * APPLIQUÉ À : .empty-state-container
+ * DESIGN : Carte avec dégradé, ombre et bordure
+ * 
+ * Utilisé quand il n'y a pas de produits dans l'opportunité
+ */
+.empty-state-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); /* Dégradé gris */
+    border: 1px solid #dee2e6;     /* Bordure grise */
+    border-radius: 12px;           /* Coins arrondis */
+    padding: 3rem 2rem;            /* Espacement interne */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); /* Ombre portée subtile */
+    position: relative;             /* Position relative pour les pseudo-éléments */
+    overflow: hidden;               /* Masque le contenu qui dépasse */
+}
+
+/**
+ * Pseudo-élément pour la barre colorée en haut
+ * 
+ * APPLIQUÉ À : .empty-state-container::before
+ * DESIGN : Barre horizontale avec dégradé bleu
+ */
+.empty-state-container::before {
+    content: '';                    /* Contenu vide (pseudo-élément) */
+    position: absolute;             /* Position absolue */
+    top: 0;                         /* En haut */
+    left: 0;                        /* À gauche */
+    right: 0;                       /* À droite */
+    height: 4px;                    /* Hauteur de 4px */
+    background: linear-gradient(90deg, #0070d2, #00a1e0); /* Dégradé bleu horizontal */
+}
+
+/**
+ * Style pour le conteneur de l'icône
+ * 
+ * APPLIQUÉ À : .icon-container
+ * ESPACEMENT : Marge en bas et position relative
+ */
+.icon-container {
+    margin-bottom: 1.5rem;         /* Marge en bas */
+    position: relative;             /* Position relative */
+}
+
+/**
+ * Style pour l'icône de l'état vide
+ * 
+ * APPLIQUÉ À : .empty-state-icon
+ * COULEUR : Bleu Salesforce avec ombre portée
+ * ANIMATION : Animation de flottement (définie plus bas)
+ */
+.empty-state-icon {
+    color: #0070d2;                 /* Bleu Salesforce */
+    filter: drop-shadow(0 2px 4px rgba(0, 112, 210, 0.2)); /* Ombre portée bleue */
+}
+
+/**
+ * Style pour le titre de l'état vide
+ * 
+ * APPLIQUÉ À : .empty-state-title
+ * COULEUR : Bleu foncé avec police en gras
+ */
+.empty-state-title {
+    color: #2c3e50;                /* Bleu foncé */
+    font-weight: 600;               /* Police semi-grasse */
+    margin-bottom: 0.75rem;         /* Marge en bas */
+}
+
+/**
+ * Style pour la description de l'état vide
+ * 
+ * APPLIQUÉ À : .empty-state-description
+ * COULEUR : Gris avec taille et interligne définis
+ */
+.empty-state-description {
+    color: #6c757d;                /* Gris */
+    font-size: 1rem;                /* Taille normale */
+    line-height: 1.5;               /* Interligne 1.5 */
+}
+
+/**
+ * Style pour le conteneur des instructions
+ * 
+ * APPLIQUÉ À : .instructions-container
+ * DESIGN : Carte blanche avec ombre et bordure
+ */
+.instructions-container {
+    background: white;              /* Fond blanc */
+    border-radius: 8px;             /* Coins arrondis */
+    padding: 1.5rem;                /* Espacement interne */
+    margin-top: 1.5rem;             /* Marge en haut */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); /* Ombre portée */
+    border: 1px solid #e9ecef;      /* Bordure grise */
+}
+
+/**
+ * Style pour chaque instruction
+ * 
+ * APPLIQUÉ À : .instruction-item
+ * LAYOUT : Flexbox horizontal avec espacement
+ * INTERACTION : Effet de survol
+ */
+.instruction-item {
+    display: flex;                  /* Layout flexbox */
+    align-items: flex-start;        /* Alignement en haut */
+    margin-bottom: 1rem;            /* Marge en bas */
+    padding: 0.75rem;               /* Espacement interne */
+    border-radius: 6px;             /* Coins arrondis */
+    transition: background-color 0.2s ease; /* Transition fluide */
+}
+
+/**
+ * Style pour l'instruction au survol
+ * 
+ * APPLIQUÉ À : .instruction-item:hover
+ * COULEUR : Fond gris très clair
+ */
+.instruction-item:hover {
+    background-color: #f8f9fa;      /* Fond gris très clair */
+}
+
+/**
+ * Style pour la dernière instruction
+ * 
+ * APPLIQUÉ À : .instruction-item:last-child
+ * ESPACEMENT : Supprime la marge en bas
+ */
+.instruction-item:last-child {
+    margin-bottom: 0;               /* Pas de marge en bas */
+}
+
+/**
+ * Style pour le numéro de l'instruction
+ * 
+ * APPLIQUÉ À : .instruction-number
+ * DESIGN : Cercle bleu avec dégradé et ombre
+ */
+.instruction-number {
+    background: linear-gradient(135deg, #0070d2, #00a1e0); /* Dégradé bleu */
+    color: white;                   /* Texte blanc */
+    width: 28px;                    /* Largeur fixe */
+    height: 28px;                   /* Hauteur fixe */
+    border-radius: 50%;             /* Cercle parfait */
+    display: flex;                  /* Layout flexbox */
+    align-items: center;            /* Alignement vertical centré */
+    justify-content: center;        /* Alignement horizontal centré */
+    font-weight: 600;               /* Police semi-grasse */
+    font-size: 0.875rem;            /* Taille réduite */
+    margin-right: 1rem;             /* Marge à droite */
+    flex-shrink: 0;                 /* Ne se rétrécit pas */
+    box-shadow: 0 2px 4px rgba(0, 112, 210, 0.3); /* Ombre portée bleue */
+}
+
+/**
+ * Style pour le texte de l'instruction
+ * 
+ * APPLIQUÉ À : .instruction-text
+ * COULEUR : Gris foncé avec espacement
+ */
+.instruction-text {
+    color: #495057;                 /* Gris foncé */
+    font-size: 0.95rem;             /* Taille légèrement réduite */
+    line-height: 1.4;               /* Interligne */
+    flex: 1;                        /* Prend tout l'espace disponible */
+    padding-top: 2px;               /* Petit décalage vers le bas */
+}
+
+/* ========================================
+   ANIMATIONS ET EFFETS VISUELS
+   ======================================== */
+
+/**
+ * Animation de flottement pour l'icône
+ * 
+ * DÉFINITION : @keyframes float
+ * COMPORTEMENT : Mouvement vertical de haut en bas
+ * DURÉE : 3 secondes en boucle infinie
+ */
+@keyframes float {
+    0%, 100% { 
+        transform: translateY(0px); /* Position normale */
+    }
+    50% { 
+        transform: translateY(-5px); /* Décalage vers le haut */
+    }
+}
+
+/**
+ * Application de l'animation à l'icône
+ * 
+ * APPLIQUÉ À : .empty-state-icon
+ * ANIMATION : float 3s ease-in-out infinite
+ */
+.empty-state-icon {
+    animation: float 3s ease-in-out infinite; /* Animation de flottement */
+}
+
+/* ========================================
+   DESIGN RESPONSIVE
+   ======================================== */
+
+/**
+ * Media query pour les écrans de tablette et mobile
+ * 
+ * APPLIQUÉ À : Écrans de largeur maximale 768px
+ * COMPORTEMENT : Adaptation du layout pour les petits écrans
+ */
+@media (max-width: 768px) {
+    /**
+     * Adaptation du conteneur de l'état vide
+     * 
+     * PADDING : Réduction de l'espacement interne
+     */
+    .empty-state-container {
+        padding: 2rem 1rem;         /* Padding réduit */
+    }
+    
+    /**
+     * Adaptation du conteneur des instructions
+     * 
+     * PADDING : Réduction de l'espacement interne
+     */
+    .instructions-container {
+        padding: 1rem;              /* Padding réduit */
+    }
+    
+    /**
+     * Adaptation des instructions
+     * 
+     * LAYOUT : Passage en colonne avec centrage
+     */
+    .instruction-item {
+        flex-direction: column;     /* Layout vertical */
+        text-align: center;         /* Centrage du texte */
+    }
+    
+    /**
+     * Adaptation du numéro d'instruction
+     * 
+     * ESPACEMENT : Suppression de la marge droite, ajout de la marge en bas
+     */
+    .instruction-number {
+        margin-right: 0;            /* Pas de marge à droite */
+        margin-bottom: 0.5rem;      /* Marge en bas */
+    }
+}
+
+

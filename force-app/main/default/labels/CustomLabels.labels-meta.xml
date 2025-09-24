@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>ProductName</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Product Name</shortDescription>
+        <value>Product Name</value>
+    </labels>
+    <labels>
+        <fullName>ProductName_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Nom du produit</shortDescription>
+        <value>Nom du produit</value>
+    </labels>
+    <labels>
+        <fullName>Quantity</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quantity</shortDescription>
+        <value>Quantity</value>
+    </labels>
+    <labels>
+        <fullName>Quantity_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Quantité</shortDescription>
+        <value>Quantité</value>
+    </labels>
+    <labels>
+        <fullName>UnitPrice</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unit Price</shortDescription>
+        <value>Unit Price</value>
+    </labels>
+    <labels>
+        <fullName>UnitPrice_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Prix unitaire</shortDescription>
+        <value>Prix unitaire</value>
+    </labels>
+    <labels>
+        <fullName>TotalPrice</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Total Price</shortDescription>
+        <value>Total Price</value>
+    </labels>
+    <labels>
+        <fullName>TotalPrice_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Prix Total</shortDescription>
+        <value>Prix Total</value>
+    </labels>
+    <labels>
+        <fullName>QuantityInStock</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quantity in stock</shortDescription>
+        <value>Quantity in stock</value>
+    </labels>
+    <labels>
+        <fullName>QuantityInStock_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Quantité en Stock</shortDescription>
+        <value>Quantité en Stock</value>
+    </labels>
+    <labels>
+        <fullName>Delete</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Delete</shortDescription>
+        <value>Delete</value>
+    </labels>
+    <labels>
+        <fullName>Delete_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Supprimer</shortDescription>
+        <value>Supprimer</value>
+    </labels>
+    <labels>
+        <fullName>SeeProduct</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>See product</shortDescription>
+        <value>See product</value>
+    </labels>
+    <labels>
+        <fullName>SeeProduct_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Voir produit</shortDescription>
+        <value>Voir produit</value>
+    </labels>
+    <labels>
+        <fullName>NoProductsMessage</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>No product lines message</shortDescription>
+        <value>You don't have any product lines at the moment. 1. First select a Catalog (Pricebook) 2. Then select the products you wish to add.</value>
+    </labels>
+    <labels>
+        <fullName>NoProductsMessage_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Message aucune ligne de produits</shortDescription>
+        <value>Vous n'avez aucune ligne de produits pour le moment. 1. Veuillez tout d'abord sélectionner un Catalogue (Pricebook) 2. Sélectionnez ensuite les produits à ajouter.</value>
+    </labels>
+    <labels>
+        <fullName>QuantityError</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quantity problem error message</shortDescription>
+        <value>You have at least one line with a quantity problem, please delete this line or reduce its quantity. If you absolutely need more products, please contact your system administrator.</value>
+    </labels>
+    <labels>
+        <fullName>QuantityError_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Message d'erreur de quantité</shortDescription>
+        <value>Vous avez au moins une ligne avec un problème de quantité, veuillez supprimer cette ligne ou réduire sa quantité. Si vous avez absolument besoin de plus de produits, veuillez contacter votre administrateur système.</value>
+    </labels>
+    <labels>
+        <fullName>OpportunityProducts</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Opportunity products</shortDescription>
+        <value>Opportunity products</value>
+    </labels>
+    <labels>
+        <fullName>OpportunityProducts_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Opportunité produits</shortDescription>
+        <value>Opportunité produits</value>
+    </labels>
+</CustomLabels>

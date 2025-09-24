@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+========================================
+FICHIER DE PROFIL : SYSTEM ADMINISTRATOR
+========================================
+
+OBJECTIF : Définir les permissions et accès pour les administrateurs système
+
+FONCTIONNALITÉS :
+1. Accès complet au champ QuantityInStock__c (lecture et modification)
+2. Permissions complètes sur l'objet Product2
+3. Capacité de voir et modifier tous les enregistrements
+4. Accès aux fonctionnalités avancées du composant LWC
+
+UTILISATEURS CIBLES :
+- Administrateurs système
+- Gestionnaires de stock
+- Utilisateurs avec responsabilités de maintenance
+
+PERMISSIONS SPÉCIALES :
+- Peut voir le bouton "Voir produit" dans le composant LWC
+- Peut modifier les stocks des produits
+- Peut accéder à tous les détails des produits
+
+========================================
+-->
+
+<!--
+Déclaration XML standard
+version="1.0" : Version XML utilisée
+encoding="UTF-8" : Encodage des caractères (support des accents)
+-->
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+========================================
+DÉFINITION DU PROFIL
+========================================
+
+Profile : Type de métadonnées pour les profils utilisateur
+xmlns : Namespace XML de Salesforce pour les métadonnées
+-->
+<Profile xmlns="http://soap.sforce.com/2006/04/metadata">
+    
+    <!--
+    ========================================
+    TYPE DE PROFIL
+    ========================================
+    
+    custom : Détermine si le profil est personnalisé ou standard
+    true : Profil personnalisé (créé par l'administrateur)
+    false : Profil standard Salesforce (modifiable mais pas supprimable)
+    
+    AVANTAGE : Les profils personnalisés peuvent être supprimés et modifiés librement
+    -->
+    <custom>true</custom>
+    
+    <!--
+    ========================================
+    DESCRIPTION DU PROFIL
+    ========================================
+    
+    description : Description du profil visible dans l'interface Salesforce
+    Utile pour identifier le rôle et les responsabilités des utilisateurs
+    -->
+    <description>Profil pour les administrateurs système avec accès complet à tous les champs</description>
+    
+    <!--
+    ========================================
+    PERMISSIONS SUR LES CHAMPS
+    ========================================
+    
+    fieldPermissions : Définit les permissions sur les champs spécifiques
+    Permet un contrôle granulaire des accès aux données
+    -->
+    <fieldPermissions>
+        <!--
+        Permission d'édition sur le champ QuantityInStock__c
+        editable : true = L'utilisateur peut modifier la valeur du champ
+        false = L'utilisateur ne peut que lire le champ
+        -->
+        <editable>true</editable>
+        
+        <!--
+        Champ concerné par cette permission
+        Product2.QuantityInStock__c : Champ personnalisé sur l'objet Product2
+        Format : NomObjet.NomChamp
+        -->
+        <field>Product2.QuantityInStock__c</field>
+        
+        <!--
+        Permission de lecture sur le champ QuantityInStock__c
+        readable : true = L'utilisateur peut voir la valeur du champ
+        false = L'utilisateur ne peut pas voir le champ (masqué)
+        -->
+        <readable>true</readable>
+    </fieldPermissions>
+    
+    <!--
+    ========================================
+    PERMISSIONS SUR L'OBJET
+    ========================================
+    
+    objectPermissions : Définit les permissions sur l'objet Product2
+    Contrôle les opérations CRUD (Create, Read, Update, Delete)
+    -->
+    <objectPermissions>
+        <!--
+        Permission de création
+        allowCreate : true = L'utilisateur peut créer de nouveaux produits
+        false = L'utilisateur ne peut pas créer de produits
+        -->
+        <allowCreate>true</allowCreate>
+        
+        <!--
+        Permission de suppression
+        allowDelete : true = L'utilisateur peut supprimer des produits
+        false = L'utilisateur ne peut pas supprimer de produits
+        -->
+        <allowDelete>true</allowDelete>
+        
+        <!--
+        Permission de modification
+        allowEdit : true = L'utilisateur peut modifier les produits existants
+        false = L'utilisateur ne peut pas modifier les produits
+        -->
+        <allowEdit>true</allowEdit>
+        
+        <!--
+        Permission de lecture
+        allowRead : true = L'utilisateur peut voir les produits
+        false = L'utilisateur ne peut pas voir les produits
+        -->
+        <allowRead>true</allowRead>
+        
+        <!--
+        Permission de modification de tous les enregistrements
+        modifyAllRecords : true = L'utilisateur peut modifier TOUS les produits
+        false = L'utilisateur ne peut modifier que ses propres produits
+        -->
+        <modifyAllRecords>true</modifyAllRecords>
+        
+        <!--
+        Objet concerné par ces permissions
+        Product2 : Objet standard Salesforce pour les produits
+        -->
+        <object>Product2</object>
+        
+        <!--
+        Permission de visualisation de tous les enregistrements
+        viewAllRecords : true = L'utilisateur peut voir TOUS les produits
+        false = L'utilisateur ne peut voir que ses propres produits
+        -->
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    
+    <!--
+    ========================================
+    LICENCE UTILISATEUR
+    ========================================
+    
+    userLicense : Type de licence Salesforce requise pour ce profil
+    Salesforce : Licence standard Salesforce (la plus courante)
+    
+    AUTRES LICENCES POSSIBLES :
+    - Salesforce Platform : Pour les applications personnalisées
+    - Salesforce Platform One : Pour les applications mobiles
+    - etc.
+    -->
+    <userLicense>Salesforce</userLicense>
+    
+</Profile>
+
+<!--
+========================================
+RÉSUMÉ DES PERMISSIONS
+========================================
+
+Ce profil System Administrator donne aux utilisateurs :
+
+PERMISSIONS SUR LE CHAMP QuantityInStock__c :
+✅ Lecture : Peut voir la quantité en stock
+✅ Modification : Peut changer la quantité en stock
+
+PERMISSIONS SUR L'OBJET Product2 :
+✅ Création : Peut créer de nouveaux produits
+✅ Lecture : Peut voir tous les produits
+✅ Modification : Peut modifier tous les produits
+✅ Suppression : Peut supprimer des produits
+✅ Tous les enregistrements : Accès à tous les produits (pas seulement les siens)
+
+EFFET DANS LE COMPOSANT LWC :
+- Le bouton "Voir produit" est visible (isSystemAdmin = true)
+- L'utilisateur peut accéder aux détails complets des produits
+- L'utilisateur peut modifier les stocks via l'interface
+
+UTILISATION : Assigner ce profil aux administrateurs système et gestionnaires de stock
+========================================
+-->
