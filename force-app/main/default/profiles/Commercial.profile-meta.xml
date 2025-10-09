@@ -1,37 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-========================================
-FICHIER DE PROFIL : COMMERCIAL
-========================================
-
-OBJECTIF : Définir les permissions et accès pour les utilisateurs commerciaux
-
-FONCTIONNALITÉS :
-1. Accès en lecture seule au champ QuantityInStock__c
-2. Permissions limitées sur l'objet Product2
-3. Capacité de voir tous les produits mais pas de les supprimer
-4. Accès aux fonctionnalités de base du composant LWC
-
-UTILISATEURS CIBLES :
-- Commerciaux
-- Vendeurs
-- Utilisateurs avec accès limité aux données
-
-PERMISSIONS SPÉCIALES :
-- Ne peut PAS voir le bouton "Voir produit" dans le composant LWC
-- Ne peut PAS modifier les stocks des produits
-- Peut supprimer les lignes de produit d'opportunité
-- Peut voir les informations de stock pour la vente
-
-========================================
--->
-
-<!--
-Déclaration XML standard
-version="1.0" : Version XML utilisée
-encoding="UTF-8" : Encodage des caractères (support des accents)
--->
-<?xml version="1.0" encoding="UTF-8"?>
 
 <!--
 ========================================

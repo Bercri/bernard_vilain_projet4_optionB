@@ -140,4 +140,46 @@
         <shortDescription>Opportunité produits</shortDescription>
         <value>Opportunité produits</value>
     </labels>
+    <labels>
+        <fullName>UpdateStock</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Update stock</shortDescription>
+        <value>Update stock</value>
+    </labels>
+    <labels>
+        <fullName>UpdateStock_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Modifier stock</shortDescription>
+        <value>Modifier stock</value>
+    </labels>
+    <labels>
+        <fullName>NewStockQuantity</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>New stock quantity</shortDescription>
+        <value>New stock quantity</value>
+    </labels>
+    <labels>
+        <fullName>NewStockQuantity_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Nouvelle quantité en stock</shortDescription>
+        <value>Nouvelle quantité en stock</value>
+    </labels>
+    <labels>
+        <fullName>StockUpdatedSuccess</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Stock updated successfully</shortDescription>
+        <value>Stock updated successfully</value>
+    </labels>
+    <labels>
+        <fullName>StockUpdatedSuccess_FR</fullName>
+        <language>fr</language>
+        <protected>false</protected>
+        <shortDescription>Stock mis à jour avec succès</shortDescription>
+        <value>Stock mis à jour avec succès</value>
+    </labels>
 </CustomLabels>

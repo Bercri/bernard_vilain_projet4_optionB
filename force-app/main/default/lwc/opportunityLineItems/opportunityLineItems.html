@@ -265,251 +265,178 @@ TECHNOLOGIES UTILISÉES :
                 
                 <!--
                 ========================================
-                TABLEAU DES PRODUITS
+                TABLEAU DES PRODUITS AVEC LIGHTNING-DATATABLE
                 ========================================
                 
-                Tableau responsive avec scroll horizontal si nécessaire
+                Utilise le composant lightning-datatable natif de Salesforce
+                Plus performant, accessible et maintenable qu'un tableau HTML
                 -->
-                <div class="slds-scrollable_x">
+                <lightning-datatable
+                    data={datatableData}
+                    columns={columns}
+                    key-field="id"
+                    hide-checkbox-column="true"
+                    onrowaction={handleRowAction}
+                    class="products-datatable">
+                </lightning-datatable>
+            </div>
+        </template>
+        
+        <!--
+        ========================================
+        MODAL DE MODIFICATION DE STOCK
+        ========================================
+        
+        Affichée quand showStockModal = true
+        Permet aux System Administrator de modifier le stock d'un produit
+        -->
+        <template if:true={showStockModal}>
+            <!--
+            Modal Lightning pour la modification de stock
+            slds-modal : classe de base pour les modals Lightning
+            slds-fade-in-open : animation d'ouverture
+            role="dialog" : rôle ARIA pour l'accessibilité
+            aria-labelledby="stock-modal-heading" : référence vers le titre
+            aria-describedby="stock-modal-content" : référence vers le contenu
+            -->
+            <section role="dialog" 
+                     tabindex="-1" 
+                     aria-labelledby="stock-modal-heading" 
+                     aria-describedby="stock-modal-content" 
+                     aria-modal="true" 
+                     class="slds-modal slds-fade-in-open">
+                
+                <!--
+                Conteneur de la modal avec centrage
+                slds-modal__container : conteneur centré de la modal
+                -->
+                <div class="slds-modal__container">
+                    
                     <!--
-                    Tableau Lightning avec bordures et espacement
-                    slds-table : classe de base pour les tableaux Lightning
-                    slds-table_cell-buffer : espacement entre les cellules
-                    slds-table_bordered : bordures autour du tableau
+                    En-tête de la modal
+                    slds-modal__header : en-tête avec titre et bouton de fermeture
                     -->
-                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
-                        <!--
-                        En-tête du tableau
-                        -->
-                        <thead>
-                            <!--
-                            Ligne d'en-tête
-                            slds-line-height_reset : réinitialise la hauteur de ligne
-                            -->
-                            <tr class="slds-line-height_reset">
-                                <!--
-                                Colonne 1 : Nom du produit
-                                slds-is-sortable : indique que la colonne est triable
-                                scope="col" : attribut d'accessibilité pour les lecteurs d'écran
-                                -->
-                                <th class="slds-is-sortable" scope="col">
-                                    <!--
-                                    Conteneur du titre avec troncature
-                                    slds-truncate : tronque le texte qui dépasse
-                                    title={labels.productName} : titre au survol
-                                    -->
-                                    <div class="slds-truncate" title={labels.productName}>
-                                        <!--
-                                        Titre de la colonne dynamique
-                                        {labels.productName} : liaison de données avec le label traduit
-                                        -->
-                                        {labels.productName}
-                                    </div>
-                                </th>
-                                
-                                <!--
-                                Colonne 2 : Quantité
-                                -->
-                                <th class="slds-is-sortable" scope="col">
-                                    <div class="slds-truncate" title={labels.quantity}>
-                                        {labels.quantity}
-                                    </div>
-                                </th>
-                                
-                                <!--
-                                Colonne 3 : Prix unitaire
-                                -->
-                                <th class="slds-is-sortable" scope="col">
-                                    <div class="slds-truncate" title={labels.unitPrice}>
-                                        {labels.unitPrice}
-                                    </div>
-                                </th>
-                                
-                                <!--
-                                Colonne 4 : Prix total
-                                -->
-                                <th class="slds-is-sortable" scope="col">
-                                    <div class="slds-truncate" title={labels.totalPrice}>
-                                        {labels.totalPrice}
-                                    </div>
-                                </th>
-                                
-                                <!--
-                                Colonne 5 : Stock disponible
-                                -->
-                                <th class="slds-is-sortable" scope="col">
-                                    <div class="slds-truncate" title={labels.quantityInStock}>
-                                        {labels.quantityInStock}
-                                    </div>
-                                </th>
-                                
-                                <!--
-                                Colonne 6 : Actions (non triable)
-                                -->
-                                <th scope="col">Actions</th>
-                            </tr>
-                        </thead>
+                    <header class="slds-modal__header">
                         
                         <!--
-                        Corps du tableau
+                        Titre de la modal
+                        slds-modal__title : titre principal
+                        slds-hyphenate : gestion automatique des coupures de mots
+                        id="stock-modal-heading" : ID pour l'accessibilité
                         -->
-                        <tbody>
+                        <h2 id="stock-modal-heading" class="slds-modal__title slds-hyphenate">
+                            {labels.updateStock}
+                        </h2>
+                        
+                        <!--
+                        Bouton de fermeture
+                        slds-button_icon : bouton avec icône seulement
+                        slds-modal__close : positionnement dans le coin de la modal
+                        onclick={handleCloseStockModal} : ferme la modal au clic
+                        -->
+                        <button class="slds-button slds-button_icon slds-modal__close" 
+                                title="Fermer" 
+                                onclick={handleCloseStockModal}>
+                            
                             <!--
-                            Boucle sur les produits
-                            for:each={lineItems} : itère sur la liste des produits
-                            for:item="item" : nom de la variable pour chaque élément
+                            Icône de fermeture
+                            icon-name="utility:close" : icône de fermeture du système
+                            size="small" : taille petite
                             -->
-                            <template for:each={lineItems} for:item="item">
+                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                            
+                            <!--
+                            Texte d'assistance pour l'accessibilité
+                            -->
+                            <span class="slds-assistive-text">Fermer</span>
+                        </button>
+                    </header>
+                    
+                    <!--
+                    Corps de la modal
+                    slds-modal__content : contenu principal
+                    id="stock-modal-content" : ID pour l'accessibilité
+                    -->
+                    <div class="slds-modal__content slds-p-around_medium" id="stock-modal-content">
+                        
+                        <!--
+                        Formulaire de saisie du nouveau stock
+                        -->
+                        <div class="slds-form-element">
+                            
+                            <!--
+                            Label du champ
+                            slds-form-element__label : label du formulaire
+                            for="stock-input" : référence vers le champ de saisie
+                            -->
+                            <label class="slds-form-element__label" for="stock-input">
+                                {labels.newStockQuantity}
+                            </label>
+                            
+                            <!--
+                            Conteneur du champ de saisie
+                            slds-form-element__control : conteneur du contrôle
+                            -->
+                            <div class="slds-form-element__control">
+                                
                                 <!--
-                                Ligne du tableau pour chaque produit
-                                key={item.Id} : clé unique pour la réactivité
-                                class={item.rowClass} : classe CSS dynamique (normale ou erreur)
+                                Champ de saisie numérique
+                                type="number" : champ numérique
+                                class="slds-input" : style Lightning
+                                value={newStockQuantity} : valeur liée à la propriété
+                                onchange={handleStockQuantityChange} : gestion du changement
+                                min="0" : valeur minimale
+                                step="1" : incrément de 1
+                                id="stock-input" : ID pour l'accessibilité
                                 -->
-                                <tr key={item.Id} class={item.rowClass}>
-                                    <!--
-                                    Cellule 1 : Nom du produit
-                                    data-label={labels.productName} : label pour l'accessibilité mobile
-                                    -->
-                                    <td data-label={labels.productName}>
-                                        <!--
-                                        Conteneur du nom avec troncature
-                                        slds-truncate : tronque le texte qui dépasse
-                                        title={item.Product2.Name} : nom complet au survol
-                                        -->
-                                        <div class="slds-truncate" title={item.Product2.Name}>
-                                            <!--
-                                            Nom du produit dynamique
-                                            {item.Product2.Name} : liaison de données avec le nom du produit
-                                            -->
-                                            {item.Product2.Name}
-                                        </div>
-                                    </td>
-                                    
-                                    <!--
-                                    Cellule 2 : Quantité
-                                    data-label={labels.quantity} : label pour l'accessibilité mobile
-                                    class="quantity-cell" : classe personnalisée pour le style
-                                    -->
-                                    <td data-label={labels.quantity} class="quantity-cell">
-                                        <div class="slds-truncate">
-                                            <!--
-                                            Quantité dynamique
-                                            {item.Quantity} : liaison de données avec la quantité
-                                            -->
-                                            {item.Quantity}
-                                        </div>
-                                    </td>
-                                    
-                                    <!--
-                                    Cellule 3 : Prix unitaire
-                                    -->
-                                    <td data-label={labels.unitPrice}>
-                                        <div class="slds-truncate">
-                                            {item.UnitPrice}
-                                        </div>
-                                    </td>
-                                    
-                                    <!--
-                                    Cellule 4 : Prix total
-                                    -->
-                                    <td data-label={labels.totalPrice}>
-                                        <div class="slds-truncate">
-                                            {item.TotalPrice}
-                                        </div>
-                                    </td>
-                                    
-                                    <!--
-                                    Cellule 5 : Stock disponible
-                                    -->
-                                    <td data-label={labels.quantityInStock}>
-                                        <!--
-                                        Conteneur du stock avec classe dynamique
-                                        class={item.quantityClass} : classe CSS dynamique (normale ou erreur)
-                                        -->
-                                        <div class={item.quantityClass}>
-                                            <!--
-                                            Stock dynamique
-                                            {item.Product2.QuantityInStock__c} : liaison de données avec le stock
-                                            -->
-                                            {item.Product2.QuantityInStock__c}
-                                        </div>
-                                    </td>
-                                    
-                                    <!--
-                                    Cellule 6 : Actions
-                                    data-label="Actions" : label pour l'accessibilité mobile
-                                    -->
-                                    <td data-label="Actions">
-                                        <!--
-                                        Groupe de boutons d'action
-                                        slds-button-group : groupe de boutons Lightning
-                                        role="group" : rôle ARIA pour l'accessibilité
-                                        -->
-                                        <div class="slds-button-group" role="group">
-                                            
-                                            <!--
-                                            ========================================
-                                            BOUTON SUPPRIMER
-                                            ========================================
-                                            
-                                            Accessible à tous les profils
-                                            -->
-                                            <button class="slds-button slds-button_icon slds-button_icon-border-filled" 
-                                                    title={labels.delete}
-                                                    data-id={item.Id}
-                                                    onclick={handleDelete}>
-                                                <!--
-                                                Icône de suppression
-                                                icon-name="utility:delete" : icône de suppression du système
-                                                size="x-small" : très petite taille
-                                                -->
-                                                <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
-                                                
-                                                <!--
-                                                Texte d'assistance pour l'accessibilité
-                                                slds-assistive-text : masqué visuellement mais lu par les lecteurs d'écran
-                                                {labels.delete} : texte dynamique depuis les labels
-                                                -->
-                                                <span class="slds-assistive-text">{labels.delete}</span>
-                                            </button>
-                                            
-                                            <!--
-                                            ========================================
-                                            BOUTON VOIR PRODUIT
-                                            ========================================
-                                            
-                                            Accessible seulement aux System Administrator
-                                            Affiché conditionnellement avec if:true={isSystemAdmin}
-                                            -->
-                                            <template if:true={isSystemAdmin}>
-                                                <button class="slds-button slds-button_neutral see-product-button" 
-                                                        title={labels.seeProduct}
-                                                        data-product-id={item.Product2Id}
-                                                        onclick={handleViewProduct}>
-                                                    <!--
-                                                    Icône de prévisualisation
-                                                    icon-name="utility:preview" : icône de prévisualisation du système
-                                                    size="x-small" : très petite taille
-                                                    slds-m-right_x-small : marge droite très petite
-                                                    -->
-                                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                                    
-                                                    <!--
-                                                    Texte du bouton
-                                                    {labels.seeProduct} : liaison de données avec le label traduit
-                                                    -->
-                                                    {labels.seeProduct}
-                                                </button>
-                                            </template>
-                                            
-                                        </div>
-                                    </td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                                <input type="number" 
+                                       class="slds-input" 
+                                       value={newStockQuantity} 
+                                       onchange={handleStockQuantityChange}
+                                       min="0" 
+                                       step="1" 
+                                       id="stock-input" 
+                                       placeholder="Entrez la nouvelle quantité" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!--
+                    Pied de la modal avec boutons d'action
+                    slds-modal__footer : pied avec boutons
+                    slds-modal__footer_directional : style avec boutons directionnels
+                    -->
+                    <footer class="slds-modal__footer slds-modal__footer_directional">
+                        
+                        <!--
+                        Bouton Annuler
+                        slds-button_neutral : style neutre
+                        onclick={handleCloseStockModal} : ferme la modal
+                        -->
+                        <button class="slds-button slds-button_neutral" 
+                                onclick={handleCloseStockModal}>
+                            Annuler
+                        </button>
+                        
+                        <!--
+                        Bouton Confirmer
+                        slds-button_brand : style principal (bleu)
+                        onclick={handleConfirmStockUpdate} : confirme la modification
+                        -->
+                        <button class="slds-button slds-button_brand" 
+                                onclick={handleConfirmStockUpdate}>
+                            Confirmer
+                        </button>
+                    </footer>
                 </div>
-            </div>
+            </section>
+            
+            <!--
+            Arrière-plan de la modal (overlay)
+            slds-backdrop : arrière-plan semi-transparent
+            slds-backdrop_open : état ouvert
+            -->
+            <div class="slds-backdrop slds-backdrop_open"></div>
         </template>
         
     </lightning-card>

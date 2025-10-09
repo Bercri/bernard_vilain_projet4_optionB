@@ -51,6 +51,9 @@ import getOpportunityLineItems from '@salesforce/apex/OpportunityLineItemControl
 import deleteOpportunityLineItem from '@salesforce/apex/OpportunityLineItemController.deleteOpportunityLineItem';
 // deleteOpportunityLineItem : supprime une ligne de produit d'opportunité
 
+import updateProductStock from '@salesforce/apex/OpportunityLineItemController.updateProductStock';
+// updateProductStock : met à jour le stock d'un produit
+
 import getUserProfile from '@salesforce/apex/OpportunityLineItemController.getUserProfile';
 // getUserProfile : récupère le profil de l'utilisateur connecté
 
@@ -67,6 +70,9 @@ import TOTAL_PRICE from '@salesforce/label/c.TotalPrice';
 import QUANTITY_IN_STOCK from '@salesforce/label/c.QuantityInStock';
 import DELETE from '@salesforce/label/c.Delete';
 import SEE_PRODUCT from '@salesforce/label/c.SeeProduct';
+import UPDATE_STOCK from '@salesforce/label/c.UpdateStock';
+import NEW_STOCK_QUANTITY from '@salesforce/label/c.NewStockQuantity';
+import STOCK_UPDATED_SUCCESS from '@salesforce/label/c.StockUpdatedSuccess';
 import NO_PRODUCTS_MESSAGE from '@salesforce/label/c.NoProductsMessage';
 import QUANTITY_ERROR from '@salesforce/label/c.QuantityError';
 import OPPORTUNITY_PRODUCTS from '@salesforce/label/c.OpportunityProducts';
@@ -174,6 +180,75 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
      */
     @track hasQuantityError = false;
     
+    /**
+     * Indicateur d'affichage de la modal de modification de stock
+     * 
+     * @track : Contrôle l'affichage de la modal pour modifier le stock
+     * 
+     * Type : Boolean
+     * true = affiche la modal, false = masque la modal
+     */
+    @track showStockModal = false;
+    
+    /**
+     * ID du produit dont on modifie le stock
+     * 
+     * @track : Stocke l'ID du produit sélectionné pour la modification
+     * 
+     * Type : String
+     * Exemple : "01t1234567890ABC"
+     */
+    @track selectedProductId = '';
+    
+    /**
+     * Nouvelle quantité de stock à définir
+     * 
+     * @track : Stocke la nouvelle quantité saisie par l'utilisateur
+     * 
+     * Type : Number
+     * Exemple : 150
+     */
+    @track newStockQuantity = 0;
+    
+    /**
+     * Configuration des colonnes du datatable
+     * 
+     * @track : Définit les colonnes affichées dans le lightning-datatable
+     * 
+     * Type : Array d'objets de configuration
+     * Structure : [
+     *   { label: 'Nom', fieldName: 'productName', type: 'text' },
+     *   { label: 'Quantité', fieldName: 'quantity', type: 'number' },
+     *   // etc.
+     * ]
+     */
+    @track columns = [];
+    
+    /**
+     * Données formatées pour le datatable
+     * 
+     * @track : Liste des produits formatés pour lightning-datatable
+     * 
+     * Type : Array d'objets
+     * Structure : [
+     *   {
+     *     id: '00k1234567890ABC',
+     *     productName: 'Tesla Model S',
+     *     quantity: 5,
+     *     unitPrice: 25000,
+     *     totalPrice: 125000,
+     *     stockAvailable: 50,
+     *     hasQuantityError: false,
+     *     actions: [
+     *       { label: 'Supprimer', name: 'delete', iconName: 'utility:delete' },
+     *       { label: 'Voir produit', name: 'view', iconName: 'utility:preview' },
+     *       { label: 'Modifier stock', name: 'updateStock', iconName: 'utility:edit' }
+     *     ]
+     *   }
+     * ]
+     */
+    @track datatableData = [];
+    
     // ========================================
     // CONFIGURATION DES LABELS
     // ========================================
@@ -196,6 +271,9 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
         quantityInStock: QUANTITY_IN_STOCK,  // "Stock disponible" / "Quantity in Stock"
         delete: DELETE,                      // "Supprimer" / "Delete"
         seeProduct: SEE_PRODUCT,             // "Voir produit" / "See Product"
+        updateStock: UPDATE_STOCK,           // "Modifier stock" / "Update stock"
+        newStockQuantity: NEW_STOCK_QUANTITY, // "Nouvelle quantité en stock" / "New stock quantity"
+        stockUpdatedSuccess: STOCK_UPDATED_SUCCESS, // "Stock mis à jour avec succès" / "Stock updated successfully"
         noProductsMessage: NO_PRODUCTS_MESSAGE, // Message quand aucun produit
         quantityError: QUANTITY_ERROR,       // Message d'erreur de quantité
         opportunityProducts: OPPORTUNITY_PRODUCTS // "Produits d'opportunité" / "Opportunity Products"
@@ -214,12 +292,12 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
      * @returns {Boolean} true si il y a au moins un produit, false sinon
      * 
      * Logique :
-     * - Vérifie que lineItems existe (n'est pas null/undefined)
-     * - Vérifie que lineItems a une longueur > 0
-     * - Utilise l'opérateur && pour éviter les erreurs si lineItems est null
+     * - Vérifie que datatableData existe (n'est pas null/undefined)
+     * - Vérifie que datatableData a une longueur > 0
+     * - Utilise l'opérateur && pour éviter les erreurs si datatableData est null
      */
     get hasLineItems() {
-        return this.lineItems && this.lineItems.length > 0;
+        return this.datatableData && this.datatableData.length > 0;
     }
     
     /**
@@ -273,7 +351,76 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
      * UTILISATION : Charger les données initiales du composant
      */
     connectedCallback() {
+        this.setupColumns();
         this.loadData();
+    }
+    
+    /**
+     * Configure les colonnes du lightning-datatable
+     * 
+     * Cette méthode définit la structure des colonnes du tableau
+     * Elle est appelée une seule fois au chargement du composant
+     * 
+     * COLONNES CONFIGURÉES :
+     * 1. Nom du produit (texte)
+     * 2. Quantité (nombre)
+     * 3. Prix unitaire (devise)
+     * 4. Prix total (devise)
+     * 5. Stock disponible (nombre avec indicateur d'erreur)
+     * 6. Actions (boutons d'action)
+     */
+    setupColumns() {
+        this.columns = [
+            {
+                label: this.labels.productName,
+                fieldName: 'productName',
+                type: 'text',
+                sortable: true
+            },
+            {
+                label: this.labels.quantity,
+                fieldName: 'quantity',
+                type: 'number',
+                sortable: true,
+                cellAttributes: { 
+                    alignment: 'right',
+                    class: { fieldName: 'quantityClass' }
+                }
+            },
+            {
+                label: this.labels.unitPrice,
+                fieldName: 'unitPrice',
+                type: 'currency',
+                typeAttributes: { currencyCode: 'EUR' },
+                sortable: true,
+                cellAttributes: { alignment: 'right' }
+            },
+            {
+                label: this.labels.totalPrice,
+                fieldName: 'totalPrice',
+                type: 'currency',
+                typeAttributes: { currencyCode: 'EUR' },
+                sortable: true,
+                cellAttributes: { alignment: 'right' }
+            },
+            {
+                label: this.labels.quantityInStock,
+                fieldName: 'stockAvailable',
+                type: 'number',
+                sortable: true,
+                cellAttributes: { 
+                    alignment: 'right',
+                    class: { fieldName: 'stockClass' }
+                }
+            },
+            {
+                type: 'action',
+                typeAttributes: {
+                    rowActions: { fieldName: 'actions' },
+                    menuAlignment: 'right'
+                }
+            }
+        ];
     }
     
     // ========================================
@@ -326,26 +473,61 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
             this.lineItems = await getOpportunityLineItems({ opportunityId: this.recordId });
             
             // ========================================
-            // ÉTAPE 4 : CALCUL DES PROPRIÉTÉS D'AFFICHAGE
+            // ÉTAPE 4 : FORMATAGE DES DONNÉES POUR LE DATATABLE
             // ========================================
             
-            // Transformer chaque produit pour ajouter des propriétés calculées
-            // map() : crée un nouveau tableau avec les éléments transformés
-            this.lineItems = this.lineItems.map(item => ({
-                ...item, // Spread operator : copie toutes les propriétés existantes
+            // Transformer chaque produit pour le format lightning-datatable
+            this.datatableData = this.lineItems.map(item => {
+                const hasQuantityError = (item.Product2.QuantityInStock__c - item.Quantity) < 0;
                 
-                // Calculer s'il y a une erreur de quantité
-                // Stock disponible - Quantité commandée < 0 = problème
-                hasQuantityError: (item.Product2.QuantityInStock__c - item.Quantity) < 0,
+                // Log de débogage pour chaque produit
+                console.log('Produit:', item.Product2.Name, 
+                           'Stock:', item.Product2.QuantityInStock__c, 
+                           'Quantité:', item.Quantity, 
+                           'Erreur:', hasQuantityError);
                 
-                // Déterminer la classe CSS pour la ligne du tableau
-                // Si erreur : classe d'erreur, sinon : classe normale
-                rowClass: (item.Product2.QuantityInStock__c - item.Quantity) < 0 ? 'error-row' : 'slds-hint-parent',
+                // Définir les actions disponibles selon le profil
+                const actions = [
+                    {
+                        label: this.labels.delete,
+                        name: 'delete',
+                        iconName: 'utility:delete'
+                    }
+                ];
                 
-                // Déterminer la classe CSS pour la colonne quantité
-                // Si erreur : classe d'erreur, sinon : classe normale
-                quantityClass: (item.Product2.QuantityInStock__c - item.Quantity) < 0 ? 'slds-truncate error-quantity' : 'slds-truncate'
-            }));
+                // Ajouter les actions spécifiques aux System Administrator
+                if (this.isSystemAdmin) {
+                    actions.push(
+                        {
+                            label: this.labels.seeProduct,
+                            name: 'view',
+                            iconName: 'utility:preview'
+                        },
+                        {
+                            label: this.labels.updateStock,
+                            name: 'updateStock',
+                            iconName: 'utility:edit'
+                        }
+                    );
+                }
+                
+                return {
+                    id: item.Id,
+                    productId: item.Product2Id,
+                    productName: item.Product2.Name,
+                    quantity: item.Quantity,
+                    unitPrice: item.UnitPrice,
+                    totalPrice: item.TotalPrice,
+                    stockAvailable: item.Product2.QuantityInStock__c,
+                    hasQuantityError: hasQuantityError,
+                    quantityClass: hasQuantityError ? 'error-quantity' : '',
+                    stockClass: hasQuantityError ? 'error-quantity' : '',
+                    actions: actions
+                };
+            });
+            
+            // Log des données finales pour débogage
+            console.log('Données du datatable:', this.datatableData);
             
             // ========================================
             // ÉTAPE 5 : VÉRIFICATION DES ERREURS GLOBALES
@@ -353,8 +535,9 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
             
             // Vérifier s'il y a au moins une erreur de quantité dans la liste
             // some() : retourne true si au moins un élément satisfait la condition
-            this.hasQuantityError = this.lineItems.some(item => item.hasQuantityError);
+            this.hasQuantityError = this.datatableData.some(item => item.hasQuantityError);
             console.log('hasQuantityError:', this.hasQuantityError);
+            
             
         } catch (error) {
             // ========================================
@@ -387,45 +570,61 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
     // ========================================
     
     /**
+     * Gère les actions du datatable (suppression, vue, modification de stock)
+     * 
+     * Cette méthode est appelée quand l'utilisateur clique sur une action dans le datatable
+     * Elle route vers la méthode appropriée selon l'action sélectionnée
+     * 
+     * @param {Event} event - L'événement d'action du datatable
+     * 
+     * ACTIONS SUPPORTÉES :
+     * - delete : Suppression d'une ligne de produit
+     * - view : Navigation vers la page détail du produit
+     * - updateStock : Ouverture de la modal de modification de stock
+     */
+    async handleRowAction(event) {
+        const actionName = event.detail.action.name;
+        const row = event.detail.row;
+        
+        console.log('Action sélectionnée:', actionName, 'pour la ligne:', row.id);
+        
+        switch (actionName) {
+            case 'delete':
+                await this.handleDelete(row.id);
+                break;
+            case 'view':
+                this.handleViewProduct(row.productId);
+                break;
+            case 'updateStock':
+                this.handleUpdateStock(row.productId);
+                break;
+            default:
+                console.warn('Action non reconnue:', actionName);
+        }
+    }
+    
+    /**
      * Gère la suppression d'une ligne de produit
      * 
-     * Cette méthode est appelée quand l'utilisateur clique sur le bouton "Supprimer"
+     * Cette méthode est appelée depuis handleRowAction pour la suppression
      * Elle est asynchrone car elle fait un appel à l'API Salesforce
      * 
-     * @param {Event} event - L'événement de clic sur le bouton
+     * @param {String} lineItemId - L'ID de la ligne à supprimer
      * 
      * PROCESSUS :
-     * 1. Récupérer l'ID de la ligne à supprimer depuis l'événement
-     * 2. Appeler la méthode Apex de suppression
-     * 3. Recharger les données pour mettre à jour l'affichage
-     * 4. Afficher un message de succès
+     * 1. Appeler la méthode Apex de suppression
+     * 2. Recharger les données pour mettre à jour l'affichage
+     * 3. Afficher un message de succès
      * 
      * GESTION D'ERREURS : try/catch pour capturer et afficher les erreurs
      */
-    async handleDelete(event) {
-        // ========================================
-        // RÉCUPÉRATION DE L'ID DEPUIS L'ÉVÉNEMENT
-        // ========================================
-        
-        // Récupérer le bouton qui a déclenché l'événement
-        // closest('button') : remonte dans le DOM pour trouver le bouton parent
-        // Cela fonctionne même si on clique sur l'icône à l'intérieur du bouton
-        const button = event.target.closest('button');
-        
-        // Récupérer l'ID de la ligne depuis l'attribut data-id du bouton
-        // dataset.id : accède à l'attribut data-id du bouton
-        const lineItemId = button.dataset.id;
-        
-        // Logger l'action pour le débogage
-        console.log('Suppression de la ligne:', lineItemId);
-        
+    async handleDelete(lineItemId) {
         try {
             // ========================================
             // APPEL DE LA MÉTHODE APEX
             // ========================================
             
             // Appel asynchrone à la méthode Apex deleteOpportunityLineItem()
-            // { lineItemId: lineItemId } : passage de l'ID de la ligne en paramètre
             await deleteOpportunityLineItem({ lineItemId: lineItemId });
             
             // ========================================
@@ -433,7 +632,6 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
             // ========================================
             
             // Recharger les données pour mettre à jour le tableau
-            // await : attend que le rechargement soit terminé
             await this.loadData();
             
             // ========================================
@@ -459,28 +657,17 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
     /**
      * Gère la navigation vers la page détail d'un produit
      * 
-     * Cette méthode est appelée quand l'utilisateur clique sur le bouton "Voir produit"
+     * Cette méthode est appelée depuis handleRowAction pour la navigation
      * Elle utilise le NavigationMixin pour naviguer vers la page Salesforce du produit
      * 
-     * @param {Event} event - L'événement de clic sur le bouton
+     * @param {String} productId - L'ID du produit à afficher
      * 
      * PROCESSUS :
-     * 1. Récupérer l'ID du produit depuis l'événement
-     * 2. Utiliser NavigationMixin pour naviguer vers la page du produit
+     * 1. Utiliser NavigationMixin pour naviguer vers la page du produit
      * 
      * PERMISSIONS : Cette méthode n'est accessible qu'aux System Administrator
      */
-    handleViewProduct(event) {
-        // ========================================
-        // RÉCUPÉRATION DE L'ID DEPUIS L'ÉVÉNEMENT
-        // ========================================
-        
-        // Récupérer le bouton qui a déclenché l'événement
-        const button = event.target.closest('button');
-        
-        // Récupérer l'ID du produit depuis l'attribut data-product-id du bouton
-        const productId = button.dataset.productId;
-        
+    handleViewProduct(productId) {
         // Logger l'action pour le débogage
         console.log('Redirection vers le produit:', productId);
         
@@ -497,6 +684,139 @@ export default class OpportunityLineItems extends NavigationMixin(LightningEleme
                 actionName: 'view'           // Action : afficher en mode lecture
             }
         });
+    }
+    
+    /**
+     * Ouvre la modal de modification de stock
+     * 
+     * Cette méthode est appelée depuis handleRowAction pour ouvrir la modal
+     * Elle ouvre une modal pour permettre la saisie de la nouvelle quantité
+     * 
+     * @param {String} productId - L'ID du produit dont on veut modifier le stock
+     * 
+     * PROCESSUS :
+     * 1. Récupérer le stock actuel du produit
+     * 2. Ouvrir la modal avec les données pré-remplies
+     * 
+     * PERMISSIONS : Cette méthode n'est accessible qu'aux System Administrator
+     */
+    handleUpdateStock(productId) {
+        // Logger l'action pour le débogage
+        console.log('Ouverture de la modal de modification de stock pour le produit:', productId);
+        
+        // ========================================
+        // PRÉPARATION DE LA MODAL
+        // ========================================
+        
+        // Stocker l'ID du produit sélectionné
+        this.selectedProductId = productId;
+        
+        // Trouver le produit dans la liste pour récupérer le stock actuel
+        const product = this.datatableData.find(item => item.productId === productId);
+        if (product) {
+            // Pré-remplir avec le stock actuel
+            this.newStockQuantity = product.stockAvailable;
+        } else {
+            // Valeur par défaut si le produit n'est pas trouvé
+            this.newStockQuantity = 0;
+        }
+        
+        // Ouvrir la modal
+        this.showStockModal = true;
+    }
+    
+    /**
+     * Ferme la modal de modification de stock
+     * 
+     * Cette méthode est appelée quand l'utilisateur clique sur "Annuler" ou ferme la modal
+     * Elle remet à zéro les valeurs et ferme la modal
+     */
+    handleCloseStockModal() {
+        // Fermer la modal
+        this.showStockModal = false;
+        
+        // Remettre à zéro les valeurs
+        this.selectedProductId = '';
+        this.newStockQuantity = 0;
+    }
+    
+    /**
+     * Gère le changement de valeur dans le champ de saisie du stock
+     * 
+     * Cette méthode est appelée quand l'utilisateur tape dans le champ de saisie
+     * Elle met à jour la propriété newStockQuantity en temps réel
+     * 
+     * @param {Event} event - L'événement de changement de valeur
+     */
+    handleStockQuantityChange(event) {
+        // Récupérer la nouvelle valeur depuis l'événement
+        this.newStockQuantity = parseInt(event.target.value) || 0;
+    }
+    
+    /**
+     * Gère la mise à jour du stock
+     * 
+     * Cette méthode est appelée quand l'utilisateur clique sur "Confirmer" dans la modal
+     * Elle appelle la méthode Apex pour mettre à jour le stock
+     * 
+     * PROCESSUS :
+     * 1. Valider la saisie utilisateur
+     * 2. Appeler la méthode Apex updateProductStock
+     * 3. Recharger les données pour mettre à jour l'affichage
+     * 4. Fermer la modal et afficher un message de succès
+     * 
+     * GESTION D'ERREURS : try/catch pour capturer et afficher les erreurs
+     */
+    async handleConfirmStockUpdate() {
+        try {
+            // ========================================
+            // VALIDATION DE LA SAISIE
+            // ========================================
+            
+            // Vérifier que la quantité est valide
+            if (this.newStockQuantity < 0) {
+                this.showToast('Error', 'La quantité ne peut pas être négative', 'error');
+                return;
+            }
+            
+            // ========================================
+            // APPEL DE LA MÉTHODE APEX
+            // ========================================
+            
+            // Appel asynchrone à la méthode Apex updateProductStock()
+            await updateProductStock({ 
+                productId: this.selectedProductId, 
+                newQuantity: this.newStockQuantity 
+            });
+            
+            // ========================================
+            // MISE À JOUR DE L'AFFICHAGE
+            // ========================================
+            
+            // Recharger les données pour mettre à jour le tableau
+            await this.loadData();
+            
+            // ========================================
+            // FERMETURE DE LA MODAL ET NOTIFICATION
+            // ========================================
+            
+            // Fermer la modal
+            this.handleCloseStockModal();
+            
+            // Afficher un message de succès
+            this.showToast('Success', this.labels.stockUpdatedSuccess, 'success');
+            
+        } catch (error) {
+            // ========================================
+            // GESTION DES ERREURS
+            // ========================================
+            
+            // Afficher un message d'erreur
+            this.showToast('Error', 'Erreur lors de la mise à jour du stock', 'error');
+            
+            // Logger l'erreur pour le débogage
+            console.error('Erreur lors de la mise à jour du stock:', error);
+        }
     }
     
     // ========================================

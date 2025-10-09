@@ -229,8 +229,360 @@
 }
 
 /* ========================================
-   STYLES DES BOUTONS SPÉCIFIQUES
+   STYLES DU LIGHTNING-DATATABLE
    ======================================== */
+
+/**
+ * Style principal pour le datatable des produits
+ * 
+ * APPLIQUÉ À : Le composant lightning-datatable
+ * FONCTIONNALITÉS : Design moderne avec ombres et couleurs, taille équilibrée
+ */
+.products-datatable {
+    border: none !important;
+    border-radius: 12px !important;
+    margin-top: 1rem !important;
+    margin-bottom: 1rem !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    font-size: 1rem !important;
+}
+
+/**
+ * Style pour l'en-tête du datatable
+ * 
+ * APPLIQUÉ À : L'en-tête du tableau
+ * COULEUR : Dégradé bleu Salesforce moderne, taille équilibrée
+ */
+.products-datatable .slds-table thead th {
+    background: linear-gradient(135deg, #0070d2 0%, #005fb2 100%) !important;
+    color: white !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    padding: 1rem 0.75rem !important;
+    border: none !important;
+    position: relative !important;
+    font-size: 1rem !important;
+}
+
+/**
+ * Effet de survol sur les en-têtes
+ */
+.products-datatable .slds-table thead th:hover {
+    background: linear-gradient(135deg, #005fb2 0%, #004085 100%) !important;
+    transform: translateY(-1px) !important;
+    transition: all 0.3s ease !important;
+}
+
+/**
+ * Style pour les lignes du tableau
+ * 
+ * APPLIQUÉ À : Les lignes de données
+ * EFFET : Alternance de couleurs et survol
+ */
+.products-datatable .slds-table tbody tr {
+    transition: all 0.3s ease !important;
+    border-bottom: 1px solid #e5e5e5 !important;
+}
+
+.products-datatable .slds-table tbody tr:nth-child(even) {
+    background-color: #f8f9fa !important;
+}
+
+.products-datatable .slds-table tbody tr:hover {
+    background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%) !important;
+    transform: translateX(4px) !important;
+    box-shadow: 0 2px 8px rgba(0, 112, 210, 0.15) !important;
+}
+
+/**
+ * Style pour les cellules du tableau
+ * 
+ * APPLIQUÉ À : Toutes les cellules de données
+ * ESPACEMENT : Padding équilibré pour un look moderne et pratique
+ */
+.products-datatable .slds-table td {
+    padding: 1rem 0.75rem !important;
+    border: none !important;
+    vertical-align: middle !important;
+    font-size: 1rem !important;
+    line-height: 1.3 !important;
+}
+
+/**
+ * Style pour les cellules avec erreur de quantité dans le datatable
+ * 
+ * APPLIQUÉ À : Les cellules avec la classe error-quantity dans le datatable
+ * COULEUR : Rouge avec effet de pulsation, taille équilibrée
+ */
+.products-datatable .slds-table td.error-quantity {
+    color: #e74c3c !important;
+    font-weight: bold !important;
+    background: linear-gradient(135deg, #ffe6e6 0%, #ffcccc 100%) !important;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 6px !important;
+    border-left: 4px solid #e74c3c !important;
+    animation: pulse-error 2s infinite !important;
+    font-size: 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/**
+ * Style pour les cellules de quantité avec erreur dans le datatable
+ * 
+ * APPLIQUÉ À : Les cellules de quantité avec la classe error-quantity
+ * COULEUR : Rouge au lieu du bleu par défaut
+ */
+.products-datatable .slds-table td[data-label*="Quantité"].error-quantity {
+    color: #e74c3c !important;
+    font-weight: bold !important;
+    background: linear-gradient(135deg, #ffe6e6 0%, #ffcccc 100%) !important;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 6px !important;
+    border-left: 4px solid #e74c3c !important;
+    animation: pulse-error 2s infinite !important;
+    font-size: 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/**
+ * Style pour les cellules de stock avec erreur dans le datatable
+ * 
+ * APPLIQUÉ À : Les cellules de stock avec la classe error-quantity
+ * COULEUR : Rouge au lieu du bleu par défaut
+ */
+.products-datatable .slds-table td[data-label*="Stock"].error-quantity {
+    color: #e74c3c !important;
+    font-weight: bold !important;
+    background: linear-gradient(135deg, #ffe6e6 0%, #ffcccc 100%) !important;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 6px !important;
+    border-left: 4px solid #e74c3c !important;
+    animation: pulse-error 2s infinite !important;
+    font-size: 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Styles ultra-spécifiques pour lightning-datatable */
+lightning-datatable .slds-table td.error-quantity {
+    color: #e74c3c !important;
+    font-weight: bold !important;
+    background-color: #ffe6e6 !important;
+    padding: 0.25rem 0.5rem !important;
+    border-radius: 4px !important;
+    border-left: 3px solid #e74c3c !important;
+}
+
+/* Styles pour les cellules avec erreur dans le datatable */
+lightning-datatable .slds-table tbody tr td.error-quantity {
+    color: #e74c3c !important;
+    font-weight: bold !important;
+    background-color: #ffe6e6 !important;
+    padding: 0.25rem 0.5rem !important;
+    border-radius: 4px !important;
+    border-left: 3px solid #e74c3c !important;
+}
+
+/* Styles génériques pour les cellules avec erreur */
+.error-quantity {
+    color: #e74c3c !important;
+    font-weight: bold !important;
+    background-color: #ffe6e6 !important;
+    padding: 0.25rem 0.5rem !important;
+    border-radius: 4px !important;
+    border-left: 3px solid #e74c3c !important;
+}
+
+/**
+ * Style générique pour les cellules avec erreur de quantité
+ * 
+ * APPLIQUÉ À : Toutes les cellules avec la classe error-quantity
+ * COULEUR : Rouge avec effet de pulsation
+ */
+.error-quantity {
+    color: #e74c3c !important;
+    font-weight: bold !important;
+    background: linear-gradient(135deg, #ffe6e6 0%, #ffcccc 100%) !important;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 6px !important;
+    border-left: 4px solid #e74c3c !important;
+    animation: pulse-error 2s infinite !important;
+    font-size: 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/**
+ * Animation de pulsation pour les erreurs
+ */
+@keyframes pulse-error {
+    0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+}
+
+/**
+ * Style pour les cellules de prix
+ * 
+ * APPLIQUÉ À : Les colonnes de prix
+ * COULEUR : Vert pour les montants positifs, taille équilibrée
+ */
+.products-datatable .slds-table td[data-label*="Prix"] {
+    color: #27ae60 !important;
+    font-weight: 600 !important;
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace !important;
+    font-size: 1rem !important;
+}
+
+/**
+ * Style pour les cellules de quantité
+ * 
+ * APPLIQUÉ À : Les colonnes de quantité
+ * COULEUR : Bleu pour les nombres, taille équilibrée
+ */
+.products-datatable .slds-table td[data-label*="Quantité"] {
+    color: #3498db !important;
+    font-weight: 600 !important;
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace !important;
+    font-size: 1rem !important;
+}
+
+/**
+ * Style pour les actions du datatable
+ * 
+ * APPLIQUÉ À : Les boutons d'action dans le datatable
+ * LAYOUT : Espacement et effets modernes, taille équilibrée
+ */
+.products-datatable .slds-button-group {
+    gap: 0.5rem !important;
+    justify-content: center !important;
+    padding: 0.25rem !important;
+}
+
+/**
+ * Style pour les boutons d'action
+ * 
+ * APPLIQUÉ À : Tous les boutons dans le datatable
+ * EFFET : Boutons modernes avec ombres, taille équilibrée
+ */
+.products-datatable .slds-button {
+    border-radius: 6px !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    transition: all 0.3s ease !important;
+    border: none !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.9rem !important;
+}
+
+.products-datatable .slds-button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/**
+ * Style pour le bouton de suppression
+ * 
+ * APPLIQUÉ À : Le bouton de suppression
+ * COULEUR : Rouge moderne
+ */
+.products-datatable .slds-button_icon-border-filled {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+    color: white !important;
+}
+
+.products-datatable .slds-button_icon-border-filled:hover {
+    background: linear-gradient(135deg, #c0392b 0%, #a93226 100%) !important;
+}
+
+/**
+ * Style pour les boutons neutres (Voir produit, Modifier stock)
+ * 
+ * APPLIQUÉ À : Les boutons neutres
+ * EFFET : Boutons avec dégradé subtil
+ */
+.products-datatable .slds-button_neutral {
+    background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%) !important;
+    color: #2c3e50 !important;
+    border: 1px solid #bdc3c7 !important;
+}
+
+.products-datatable .slds-button_neutral:hover {
+    background: linear-gradient(135deg, #d5dbdb 0%, #a6acaf 100%) !important;
+    color: #1b2631 !important;
+}
+
+/**
+ * Style pour le menu d'actions
+ * 
+ * APPLIQUÉ À : Le menu contextuel des actions
+ * EFFET : Menu moderne avec ombres
+ */
+.products-datatable .slds-dropdown {
+    border-radius: 8px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+    border: none !important;
+    overflow: hidden !important;
+}
+
+/**
+ * Style pour les éléments du menu d'actions
+ * 
+ * APPLIQUÉ À : Les éléments du menu
+ * EFFET : Effet de survol moderne
+ */
+.products-datatable .slds-dropdown__item:hover {
+    background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%) !important;
+    color: #0070d2 !important;
+}
+
+/**
+ * Style pour les icônes dans le datatable
+ * 
+ * APPLIQUÉ À : Toutes les icônes
+ * EFFET : Icônes avec effet de survol
+ */
+.products-datatable .slds-icon {
+    transition: all 0.3s ease !important;
+}
+
+.products-datatable .slds-button:hover .slds-icon {
+    transform: scale(1.1) !important;
+}
+
+/**
+ * Style responsive pour mobile
+ * 
+ * APPLIQUÉ À : Le datatable sur mobile
+ * EFFET : Adaptation mobile avec tailles équilibrées
+ */
+@media (max-width: 768px) {
+    .products-datatable {
+        margin-top: 0.75rem !important;
+        border-radius: 8px !important;
+        font-size: 0.9rem !important;
+    }
+    
+    .products-datatable .slds-table thead th {
+        padding: 0.75rem 0.5rem !important;
+        font-size: 0.9rem !important;
+    }
+    
+    .products-datatable .slds-table td {
+        padding: 0.75rem 0.5rem !important;
+        font-size: 0.9rem !important;
+    }
+    
+    .products-datatable .slds-button {
+        padding: 0.4rem 0.6rem !important;
+        font-size: 0.8rem !important;
+    }
+}
 
 /**
  * Style pour le bouton "Voir produit"
@@ -243,6 +595,20 @@
 .see-product-button {
     background-color: #0070d2 !important;  /* Bleu Salesforce (forcé) */
     border-color: #0070d2 !important;      /* Bordure bleue (forcé) */
+    color: white !important;                /* Texte blanc (forcé) */
+}
+
+/**
+ * Style pour le bouton "Modifier stock"
+ * 
+ * APPLIQUÉ À : Le bouton de modification du stock
+ * COULEUR : Orange Salesforce avec texte blanc
+ * 
+ * Utilisé dans le HTML : class="slds-button slds-button_neutral update-stock-button"
+ */
+.update-stock-button {
+    background-color: #fe9339 !important;  /* Orange Salesforce (forcé) */
+    border-color: #fe9339 !important;      /* Bordure orange (forcé) */
     color: white !important;                /* Texte blanc (forcé) */
 }
 

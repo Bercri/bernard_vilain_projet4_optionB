@@ -78,3 +78,27 @@ declare module "@salesforce/label/c.OpportunityProducts_FR" {
     var OpportunityProducts_FR: string;
     export default OpportunityProducts_FR;
 }
+declare module "@salesforce/label/c.UpdateStock" {
+    var UpdateStock: string;
+    export default UpdateStock;
+}
+declare module "@salesforce/label/c.UpdateStock_FR" {
+    var UpdateStock_FR: string;
+    export default UpdateStock_FR;
+}
+declare module "@salesforce/label/c.NewStockQuantity" {
+    var NewStockQuantity: string;
+    export default NewStockQuantity;
+}
+declare module "@salesforce/label/c.NewStockQuantity_FR" {
+    var NewStockQuantity_FR: string;
+    export default NewStockQuantity_FR;
+}
+declare module "@salesforce/label/c.StockUpdatedSuccess" {
+    var StockUpdatedSuccess: string;
+    export default StockUpdatedSuccess;
+}
+declare module "@salesforce/label/c.StockUpdatedSuccess_FR" {
+    var StockUpdatedSuccess_FR: string;
+    export default StockUpdatedSuccess_FR;
+}

@@ -1,32 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-========================================
-FICHIER DE MÉTADONNÉES DU COMPOSANT LWC
-========================================
-
-OBJECTIF : Définir la configuration et les permissions du composant Lightning Web Component
-
-CONTENU :
-1. Version de l'API Salesforce utilisée
-2. Exposition du composant (visible dans l'App Builder)
-3. Types de pages où le composant peut être utilisé
-4. Configuration spécifique pour chaque type de page
-5. Objets Salesforce compatibles
-
-TECHNOLOGIES :
-- XML : Format de métadonnées Salesforce
-- Lightning Component Bundle : Type de métadonnées pour les LWC
-- API Version 59.0 : Version de l'API Salesforce
-
-========================================
--->
-
-<!--
-Déclaration XML standard
-version="1.0" : Version XML utilisée
-encoding="UTF-8" : Encodage des caractères (support des accents)
--->
-<?xml version="1.0" encoding="UTF-8"?>
 
 <!--
 ========================================

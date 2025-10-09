@@ -1,36 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-========================================
-FICHIER DE PROFIL : SYSTEM ADMINISTRATOR
-========================================
-
-OBJECTIF : Définir les permissions et accès pour les administrateurs système
-
-FONCTIONNALITÉS :
-1. Accès complet au champ QuantityInStock__c (lecture et modification)
-2. Permissions complètes sur l'objet Product2
-3. Capacité de voir et modifier tous les enregistrements
-4. Accès aux fonctionnalités avancées du composant LWC
-
-UTILISATEURS CIBLES :
-- Administrateurs système
-- Gestionnaires de stock
-- Utilisateurs avec responsabilités de maintenance
-
-PERMISSIONS SPÉCIALES :
-- Peut voir le bouton "Voir produit" dans le composant LWC
-- Peut modifier les stocks des produits
-- Peut accéder à tous les détails des produits
-
-========================================
--->
-
-<!--
-Déclaration XML standard
-version="1.0" : Version XML utilisée
-encoding="UTF-8" : Encodage des caractères (support des accents)
--->
-<?xml version="1.0" encoding="UTF-8"?>
 
 <!--
 ========================================
